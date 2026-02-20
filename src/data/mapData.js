@@ -8,14 +8,15 @@ const ROTATION_RAD = ((90 - RUNWAY_TRUE_HEADING) * Math.PI) / 180;
 const COS_ROT = Math.cos(ROTATION_RAD);
 const SIN_ROT = Math.sin(ROTATION_RAD);
 
-// Asymmetric zones: noise extends much further toward WNW (heading 300°, coast approach)
+// Asymmetric zones calibrated from NTA noise forecast map (ITM grid)
+// Noise extends much further toward WNW (heading 300°, coast approach)
 // than toward ESE (heading 120°, valley departure)
 export const NOISE_ZONES = [
-  { level: 75, eseKm: 1.5, wnwKm: 1.5,  minorKm: 1.3, color: '#dc2626', fillColor: '#ef4444', label: '75 Ldn' },
-  { level: 70, eseKm: 2.5, wnwKm: 3.5,  minorKm: 1.8, color: '#ea580c', fillColor: '#f97316', label: '70 Ldn' },
-  { level: 65, eseKm: 5.0, wnwKm: 8.0,  minorKm: 3.5, color: '#d97706', fillColor: '#f59e0b', label: '65 Ldn' },
-  { level: 60, eseKm: 9.0, wnwKm: 22.0, minorKm: 6.0, color: '#ca8a04', fillColor: '#eab308', label: '60 Ldn' },
-  { level: 55, eseKm: 15.0, wnwKm: 33.0, minorKm: 13.0, color: '#a3a30a', fillColor: '#facc15', label: '55 Ldn' },
+  { level: 75, eseKm: 1.5,  wnwKm: 1.5,  minorKm: 0.6,  color: '#dc2626', fillColor: '#ef4444', label: '75 Ldn' },
+  { level: 70, eseKm: 2.5,  wnwKm: 3.5,  minorKm: 1.2,  color: '#ea580c', fillColor: '#f97316', label: '70 Ldn' },
+  { level: 65, eseKm: 3.5,  wnwKm: 9.0,  minorKm: 2.8,  color: '#d97706', fillColor: '#f59e0b', label: '65 Ldn' },
+  { level: 60, eseKm: 8.5,  wnwKm: 24.5, minorKm: 5.5,  color: '#ca8a04', fillColor: '#eab308', label: '60 Ldn' },
+  { level: 55, eseKm: 14.0, wnwKm: 36.0, minorKm: 11.5, color: '#a3a30a', fillColor: '#facc15', label: '55 Ldn' },
 ];
 
 export function generateEllipsePolygon(zone, numPoints = 96) {
