@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import NoiseMap from './components/NoiseMap';
 import ImpactPanel from './components/ImpactPanel';
-import { VILLAGES, getNoiseZone, NOISE_ZONES, BUILDING_COUNTS } from './data/mapData';
+import { VILLAGES, getNoiseZone, NOISE_ZONES, BUILDING_COUNTS, RUNWAY_CENTER } from './data/mapData';
 
 function Header() {
   return (
@@ -69,7 +69,7 @@ function Hero({ onScrollToMap }) {
   );
 }
 
-function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus }) {
+function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus, searchInputRef }) {
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -96,11 +96,12 @@ function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus }) 
 
   return (
     <div className="absolute top-4 right-4 left-4 md:left-auto md:w-96 z-[1000]">
-      <div className="bg-[#1a2332]/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-700/50 overflow-hidden">
+      <div className="bg-[#1a2332]/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-700/50">
         <div className="p-3">
           <div className="flex gap-2">
             <div className="relative flex-1" ref={dropdownRef}>
               <input
+                ref={searchInputRef}
                 type="text"
                 placeholder="🔍 חפשו ישוב..."
                 value={search}
@@ -160,7 +161,12 @@ function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus }) 
             </button>
           </div>
           {geoStatus === 'error' && (
-            <p className="text-xs text-red-400 mt-2 px-1">לא הצלחנו לאתר את המיקום שלכם. אנא בחרו ישוב מהרשימה.</p>
+            <p className="text-xs text-orange-400 mt-2 px-1 animate-pulse">
+              בחרו את הישוב שלכם מהרשימה למעלה
+            </p>
+          )}
+          {geoStatus === 'loading' && (
+            <p className="text-xs text-blue-400 mt-2 px-1">מאתר את המיקום שלכם...</p>
           )}
           {selectedVillage && (
             <div className="mt-2 flex items-center gap-2 px-1">
@@ -259,6 +265,8 @@ export default function App() {
   const [geoStatus, setGeoStatus] = useState('idle');
   const [showPanel, setShowPanel] = useState(false);
   const mapRef = useRef(null);
+  const searchInputRef = useRef(null);
+  const geoAttempted = useRef(false);
 
   const handleSelectVillage = useCallback((village) => {
     setSelectedVillage(village);
@@ -268,6 +276,8 @@ export default function App() {
   const handleGeolocate = useCallback(() => {
     if (!navigator.geolocation) {
       setGeoStatus('error');
+      // Focus search input so user can pick a village
+      setTimeout(() => searchInputRef.current?.focus(), 300);
       return;
     }
 
@@ -299,10 +309,20 @@ export default function App() {
       },
       () => {
         setGeoStatus('error');
+        // Focus search input so user can pick a village
+        setTimeout(() => searchInputRef.current?.focus(), 300);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }, [handleSelectVillage]);
+
+  // Auto-trigger geolocation on first load
+  useEffect(() => {
+    if (!geoAttempted.current) {
+      geoAttempted.current = true;
+      handleGeolocate();
+    }
+  }, [handleGeolocate]);
 
   const scrollToMap = () => {
     mapRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -330,6 +350,7 @@ export default function App() {
               onSelect={handleSelectVillage}
               onGeolocate={handleGeolocate}
               geoStatus={geoStatus}
+              searchInputRef={searchInputRef}
             />
             <Legend />
             <NoiseMap

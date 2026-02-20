@@ -1,4 +1,4 @@
-const RUNWAY_CENTER = { lat: 32.663, lng: 35.170 };
+export const RUNWAY_CENTER = { lat: 32.663, lng: 35.170 };
 const KM_PER_DEG_LAT = 111.32;
 const KM_PER_DEG_LNG = 111.32 * Math.cos((32.7 * Math.PI) / 180);
 
