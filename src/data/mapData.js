@@ -1,29 +1,31 @@
-// Noise center based on the NTA planned runway forecast map (תחזית רעש נת״י)
-// Shifted WSW from the current military airbase to match the planned civilian noise footprint
 const RUNWAY_CENTER = { lat: 32.663, lng: 35.170 };
 const KM_PER_DEG_LAT = 111.32;
 const KM_PER_DEG_LNG = 111.32 * Math.cos((32.7 * Math.PI) / 180);
 
-// Future combined runway heading ~080° (per NTA noise forecast map)
-const RUNWAY_TRUE_HEADING = 80;
+// Planned runway heading 300°/120° (per NTA noise forecast תחזית רעש נת״י)
+const RUNWAY_TRUE_HEADING = 120;
 const ROTATION_RAD = ((90 - RUNWAY_TRUE_HEADING) * Math.PI) / 180;
 const COS_ROT = Math.cos(ROTATION_RAD);
 const SIN_ROT = Math.sin(ROTATION_RAD);
 
+// Asymmetric zones: noise extends much further toward WNW (heading 300°, coast approach)
+// than toward ESE (heading 120°, valley departure)
 export const NOISE_ZONES = [
-  { level: 75, semiMajorKm: 1.5, semiMinorKm: 0.6, color: '#dc2626', fillColor: '#ef4444', label: '75 Ldn' },
-  { level: 70, semiMajorKm: 3.5, semiMinorKm: 2.2, color: '#ea580c', fillColor: '#f97316', label: '70 Ldn' },
-  { level: 65, semiMajorKm: 5.5, semiMinorKm: 2.8, color: '#d97706', fillColor: '#f59e0b', label: '65 Ldn' },
-  { level: 60, semiMajorKm: 9.0, semiMinorKm: 4.4, color: '#ca8a04', fillColor: '#eab308', label: '60 Ldn' },
-  { level: 55, semiMajorKm: 12.0, semiMinorKm: 9.0, color: '#a3a30a', fillColor: '#facc15', label: '55 Ldn' },
+  { level: 75, eseKm: 1.5, wnwKm: 1.5,  minorKm: 1.3, color: '#dc2626', fillColor: '#ef4444', label: '75 Ldn' },
+  { level: 70, eseKm: 2.5, wnwKm: 3.5,  minorKm: 1.8, color: '#ea580c', fillColor: '#f97316', label: '70 Ldn' },
+  { level: 65, eseKm: 5.0, wnwKm: 8.0,  minorKm: 3.5, color: '#d97706', fillColor: '#f59e0b', label: '65 Ldn' },
+  { level: 60, eseKm: 9.0, wnwKm: 22.0, minorKm: 6.0, color: '#ca8a04', fillColor: '#eab308', label: '60 Ldn' },
+  { level: 55, eseKm: 15.0, wnwKm: 33.0, minorKm: 13.0, color: '#a3a30a', fillColor: '#facc15', label: '55 Ldn' },
 ];
 
-export function generateEllipsePolygon(semiMajorKm, semiMinorKm, numPoints = 72) {
+export function generateEllipsePolygon(zone, numPoints = 96) {
   const points = [];
   for (let i = 0; i <= numPoints; i++) {
     const angle = (2 * Math.PI * i) / numPoints;
-    const rawX = semiMajorKm * Math.cos(angle);
-    const rawY = semiMinorKm * Math.sin(angle);
+    const cosA = Math.cos(angle);
+    const a = cosA >= 0 ? zone.eseKm : zone.wnwKm;
+    const rawX = a * cosA;
+    const rawY = zone.minorKm * Math.sin(angle);
     const dxKm = rawX * COS_ROT - rawY * SIN_ROT;
     const dyKm = rawX * SIN_ROT + rawY * COS_ROT;
     const lat = RUNWAY_CENTER.lat + dyKm / KM_PER_DEG_LAT;
@@ -37,12 +39,12 @@ export function getNoiseZone(lat, lng) {
   const dxKm = (lng - RUNWAY_CENTER.lng) * KM_PER_DEG_LNG;
   const dyKm = (lat - RUNWAY_CENTER.lat) * KM_PER_DEG_LAT;
 
-  // Rotate point back to align with ellipse axes
   const alignedX = dxKm * COS_ROT + dyKm * SIN_ROT;
   const alignedY = -dxKm * SIN_ROT + dyKm * COS_ROT;
 
   for (const zone of NOISE_ZONES) {
-    const val = (alignedX / zone.semiMajorKm) ** 2 + (alignedY / zone.semiMinorKm) ** 2;
+    const a = alignedX >= 0 ? zone.eseKm : zone.wnwKm;
+    const val = (alignedX / a) ** 2 + (alignedY / zone.minorKm) ** 2;
     if (val <= 1) return zone.level;
   }
   return null;
@@ -80,6 +82,29 @@ export const VILLAGES = [
   { name: 'כפר תבור', lat: 32.6880, lng: 35.4170, type: 'מושבה' },
   { name: 'דבוריה', lat: 32.6919, lng: 35.3717, type: 'מועצה מקומית' },
   { name: 'נוף הגליל', lat: 32.7134, lng: 35.3212, type: 'עיר' },
+  // NW corridor — Haifa hills
+  { name: 'רכסים', lat: 32.7488, lng: 35.1008, type: 'עיר' },
+  { name: 'נשר', lat: 32.7711, lng: 35.0394, type: 'עיר' },
+  { name: 'שער העמקים', lat: 32.7231, lng: 35.1133, type: 'קיבוץ' },
+  { name: 'כפר המכבי', lat: 32.7903, lng: 35.1156, type: 'קיבוץ' },
+  { name: 'יגור', lat: 32.7440, lng: 35.0870, type: 'קיבוץ' },
+  { name: 'קריית אתא', lat: 32.8100, lng: 35.1100, type: 'עיר' },
+  { name: 'טירת כרמל', lat: 32.7600, lng: 35.0250, type: 'עיר' },
+  // Valley — additional settlements
+  { name: 'בית לחם הגלילית', lat: 32.7346, lng: 35.1913, type: 'מושב' },
+  { name: 'גבעת אלה', lat: 32.7217, lng: 35.2436, type: 'ישוב קהילתי' },
+  { name: 'תל עדשים', lat: 32.6553, lng: 35.3011, type: 'מושב' },
+  { name: 'כפר יחזקאל', lat: 32.5672, lng: 35.3589, type: 'מושב' },
+  { name: 'איכסאל', lat: 32.6830, lng: 35.3170, type: 'מועצה מקומית' },
+  { name: 'כפר כנא', lat: 32.7500, lng: 35.3500, type: 'מועצה מקומית' },
+  { name: 'ריינה', lat: 32.7330, lng: 35.3050, type: 'מועצה מקומית' },
+  { name: 'זרזיר', lat: 32.7000, lng: 35.2270, type: 'מועצה מקומית' },
+  { name: 'מזרע', lat: 32.6800, lng: 35.2000, type: 'מושב' },
+  { name: 'הזורעים', lat: 32.6720, lng: 35.2120, type: 'מושב' },
+  { name: 'הסוללים', lat: 32.7180, lng: 35.1100, type: 'קיבוץ' },
+  { name: 'אלון הגליל', lat: 32.7400, lng: 35.1450, type: 'ישוב קהילתי' },
+  { name: 'כפר ביאליק', lat: 32.7900, lng: 35.0950, type: 'מועצה מקומית' },
+  { name: 'כפר הנוער הדתי', lat: 32.7080, lng: 35.1350, type: 'כפר נוער' },
 ].map(v => ({ ...v, zone: getNoiseZone(v.lat, v.lng) }))
   .sort((a, b) => a.name.localeCompare(b.name, 'he'));
 
@@ -275,8 +300,8 @@ export const OUTSIDE_ZONE_INFO = {
   ],
 };
 
-export const MAP_CENTER = { lat: 32.700, lng: 35.175 };
-export const DEFAULT_ZOOM = 12;
+export const MAP_CENTER = { lat: 32.710, lng: 35.150 };
+export const DEFAULT_ZOOM = 11;
 
 export function playJetFlyover(zoneLevel) {
   const volumeScales = { 55: 0.12, 60: 0.22, 65: 0.38, 70: 0.6, 75: 0.85 };

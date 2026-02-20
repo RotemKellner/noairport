@@ -102,7 +102,7 @@ export default function NoiseMap({ selectedVillage, onVillageClick }) {
       {zonePolygons.map((zone) => (
         <Polygon
           key={zone.level}
-          positions={generateEllipsePolygon(zone.semiMajorKm, zone.semiMinorKm)}
+          positions={generateEllipsePolygon(zone)}
           pathOptions={{
             color: zone.color,
             fillColor: zone.fillColor,
