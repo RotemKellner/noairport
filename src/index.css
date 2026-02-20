@@ -2,14 +2,27 @@
 
 @theme {
   --font-family-heebo: 'Heebo', sans-serif;
+  /* Logo / campaign theme — valley greens */
+  --color-valley-950: #0f1a06;
   --color-valley-900: #1a2e0a;
   --color-valley-800: #2d5016;
   --color-valley-700: #3a6b1e;
   --color-valley-600: #4a8526;
   --color-valley-500: #5a9e2e;
-  --color-danger: #dc2626;
-  --color-warning: #ea580c;
-  --color-amber: #f59e0b;
+  --color-valley-400: #6bb83a;
+  --color-valley-300: #8dd65a;
+  --color-danger: #b91c1c;
+  --color-warning: #ca8a04;
+  --color-amber: #eab308;
+}
+
+/* Primary CTA — matches logo green */
+.btn-primary {
+  background: linear-gradient(to left, var(--color-valley-600), var(--color-valley-500));
+  color: white;
+}
+.btn-primary:hover {
+  background: linear-gradient(to left, var(--color-valley-500), var(--color-valley-400));
 }
 
 * {

@@ -151,7 +151,7 @@ export default function ImpactPanel({ village, onClose }) {
                 className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg font-bold text-sm transition-all duration-300 cursor-pointer ${
                   isPlaying
                     ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : 'bg-gradient-to-l from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white'
+                    : 'bg-gradient-to-l from-[#3a6b1e] to-[#4a8526] hover:from-[#4a8526] hover:to-[#5a9e2e] text-white'
                 }`}
               >
                 <SoundVisualizer isPlaying={isPlaying} />
@@ -224,7 +224,7 @@ export default function ImpactPanel({ village, onClose }) {
             href="https://www.noairport.org.il/%d7%a6%d7%95%d7%a8-%d7%a7%d7%a9%d7%a8/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block bg-valley-700 hover:bg-valley-600 text-white font-bold py-3 px-6 rounded-lg transition-colors text-sm"
+            className="inline-block bg-[#3a6b1e] hover:bg-[#4a8526] text-white font-bold py-3 px-6 rounded-lg transition-colors text-sm"
           >
             הצטרפו למאבק ✊
           </a>

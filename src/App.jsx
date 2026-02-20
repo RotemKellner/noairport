@@ -7,22 +7,22 @@ function Header() {
   return (
     <header className="bg-[#0f1419] border-b border-gray-800 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-orange-500 flex items-center justify-center text-white font-black text-lg shadow-lg">
-            ✋
-          </div>
-          <div>
-            <h1 className="font-black text-sm md:text-base leading-tight">לא לשדה תעופה</h1>
-            <p className="text-xs text-gray-400">בעמק יזרעאל</p>
-          </div>
-        </div>
         <a
           href="https://www.noairport.org.il/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-gray-400 hover:text-white transition-colors"
+          className="flex items-center gap-3 opacity-90 hover:opacity-100 transition-opacity"
+          aria-label="noairport.org.il"
         >
-          noairport.org.il ←
+          <img
+            src="https://www.noairport.org.il/wp-content/uploads/2018/03/logo-white.png"
+            alt="לא לשדה תעופה בעמק יזרעאל"
+            className="h-10 md:h-12 w-auto object-contain"
+          />
+          <div>
+            <h1 className="font-black text-sm md:text-base leading-tight">לא לשדה תעופה</h1>
+            <p className="text-xs text-gray-400">בעמק יזרעאל</p>
+          </div>
         </a>
       </div>
     </header>
@@ -35,7 +35,7 @@ function Hero({ onScrollToMap }) {
       <div className="flex flex-col items-center justify-center px-4 py-14 md:py-20 text-center">
         <h2 className="text-4xl md:text-6xl font-black leading-tight mb-6">
           מצילים את
-          <span className="text-transparent bg-clip-text bg-gradient-to-l from-green-400 to-emerald-500"> העמק</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-l from-[#6bb83a] to-[#5a9e2e]"> העמק</span>
         </h2>
 
         <p className="text-gray-400 text-base md:text-lg max-w-lg mx-auto mb-8">
@@ -44,10 +44,10 @@ function Hero({ onScrollToMap }) {
 
         <button
           onClick={onScrollToMap}
-          className="inline-flex items-center gap-2 bg-gradient-to-l from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg shadow-red-600/20 hover:shadow-red-600/40 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 min-w-[200px] min-h-[52px] sm:min-w-[240px] sm:min-h-[56px] py-4 px-10 rounded-full text-base sm:text-lg font-bold text-white whitespace-nowrap bg-gradient-to-l from-[#3a6b1e] to-[#4a8526] hover:from-[#4a8526] hover:to-[#5a9e2e] transition-all duration-300 shadow-lg shadow-[#2d5016]/40 hover:shadow-[#3a6b1e]/50 cursor-pointer"
         >
           <span>מפת הרעש</span>
-          <svg className="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 flex-shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
           </svg>
         </button>
@@ -107,7 +107,7 @@ function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus, se
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setIsOpen(true); }}
                 onFocus={() => setIsOpen(true)}
-                className="w-full bg-[#0f1419] border border-gray-600/50 rounded-lg px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/30"
+                className="w-full bg-[#0f1419] border border-gray-600/50 rounded-lg px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#4a8526]/60 focus:ring-1 focus:ring-[#3a6b1e]/40"
               />
               {isOpen && (
                 <div className="absolute top-full mt-1 w-full bg-[#1a2332] border border-gray-700/50 rounded-lg shadow-xl max-h-60 overflow-y-auto z-[1001]">
@@ -144,7 +144,7 @@ function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus, se
             <button
               onClick={onGeolocate}
               disabled={geoStatus === 'loading'}
-              className="flex items-center gap-1 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/30 text-blue-400 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1 bg-[#3a6b1e]/25 hover:bg-[#3a6b1e]/35 border border-[#4a8526]/40 text-[#8dd65a] px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
               {geoStatus === 'loading' ? (
                 <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -161,7 +161,7 @@ function VillageSelector({ selectedVillage, onSelect, onGeolocate, geoStatus, se
             </button>
           </div>
           {geoStatus === 'error' && (
-            <p className="text-xs text-orange-400 mt-2 px-1 animate-pulse">
+            <p className="text-xs text-[#8dd65a] mt-2 px-1 animate-pulse">
               בחרו את הישוב שלכם מהרשימה למעלה
             </p>
           )}
