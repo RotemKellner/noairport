@@ -226,7 +226,7 @@ export default function ImpactPanel({ village, onClose }) {
             rel="noopener noreferrer"
             className="inline-block bg-valley-700 hover:bg-valley-600 text-white font-bold py-3 px-6 rounded-lg transition-colors text-sm"
           >
-            הצטרפו למאבק — יחד ננצח! ✊
+            הצטרפו למאבק ✊
           </a>
         </div>
       </div>
